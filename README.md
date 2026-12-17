@@ -1,187 +1,326 @@
-# 🌾 Fasal Doctor (फसल डॉक्टर - ਫਸਲ ਡਾਕਟਰ)
+# 🌾 Fasal Doctor
 
-> **AI-Powered Crop Disease Diagnostic PWA & Rural Agri Store Locator for Indian Farmers**
+### AI-Powered Crop Disease Diagnosis & Agricultural Assistance for Indian Farmers
 
-[![Next.js](https://img.shields.io/badge/Next.js-14.2-black?style=flat&logo=next.js)](https://nextjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-green?style=flat&logo=node.js)](https://expressjs.com/)
-[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v3.4-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
-[![MongoDB / PostgreSQL](https://img.shields.io/badge/Database-MongoDB%20%7C%20PostgreSQL-47A248?style=flat&logo=mongodb)](https://www.mongodb.com/)
-[![PWA Ready](https://img.shields.io/badge/PWA-Installable%20Offline-16a34a?style=flat)](https://web.dev/progressive-web-apps/)
+**Fasal Doctor** is a full-stack, multilingual Progressive Web Application (PWA) designed to make crop disease diagnosis and agricultural assistance more accessible to Indian farmers.
 
----
+Farmers can capture or upload crop leaf images, receive AI-assisted disease information, explore organic and chemical treatment information, listen to voice-based guidance in their preferred language, and discover nearby agricultural stores.
 
-## 📖 Overview
+Built with a mobile-first approach, Fasal Doctor combines AI, geospatial services, multilingual interfaces and offline-capable web technology into one platform.
 
-**Fasal Doctor** is a full-stack, mobile-first Progressive Web Application (PWA) designed to empower smallholder farmers across India. Built with low-literacy ergonomics, high-contrast visual cues, and multilingual voice capabilities, it enables farmers to photograph diseased crop leaves, receive instant AI diagnosis with organic (*desi nuskhe*) and chemical remedies in **Hindi (`हिंदी`)**, **Punjabi (`ਪੰਜਾਬੀ`)**, and **English**, and automatically locate in-stock agricultural fertilizer stores within a **10 km radius**.
+**Languages Supported:** Hindi 🇮🇳 · Punjabi · English
 
 ---
 
-## 🏛️ Monorepo Architecture
+## ✨ Key Features
 
+### 🌱 AI-Powered Crop Disease Diagnosis
+- Capture crop leaf images using a device camera.
+- Upload images directly from the gallery.
+- Analyze crop images using GPT-4o Vision.
+- Built-in plant pathology knowledge engine as an alternative diagnosis path.
+- Get disease information, symptoms, severity and confidence scores.
+- Access organic remedies and chemical treatment information.
+
+### 🗣️ Multilingual Voice Assistance
+- Interface available in Hindi, Punjabi and English.
+- Language-specific disease information and remedies.
+- Text-to-speech support for spoken agricultural guidance.
+- Integration with Google Cloud Text-to-Speech and Bhashini.
+- Browser SpeechSynthesis fallback.
+- Audio playback controls with pause, replay and speed adjustment.
+
+### 📍 Nearby Agricultural Store Locator
+- Interactive map powered by Leaflet and OpenStreetMap.
+- Locate agricultural stores within a configurable 10 km radius.
+- View store information, distance, contact details and available stock.
+- Direct calling through phone links.
+- Navigation through map directions.
+
+### 📱 Progressive Web Application
+- Installable on supported mobile and desktop devices.
+- Responsive, mobile-first interface.
+- Service Worker-based caching.
+- Offline access to cached application assets.
+- Camera and GPS access through browser APIs.
+- High-contrast UI and touch-friendly navigation.
+
+### 🧑‍🌾 Farmer-Centric Experience
+- Simple navigation and large interactive controls.
+- Clear visual indicators.
+- Quick demonstration mode with sample crop diseases.
+- Scan history and farmer language preferences.
+- Government agricultural helpline access.
+
+---
+
+## 🏗️ System Architecture
+
+Fasal Doctor follows a monorepo architecture with two primary applications:
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | Next.js 14, React, TypeScript | User interface and PWA |
+| Styling | Tailwind CSS | Responsive UI |
+| Backend | Node.js, Express, TypeScript | REST API and business logic |
+| AI | GPT-4o Vision | Image-based crop diagnosis |
+| LLM Integration | OpenAI / AI services | Intelligent disease information |
+| Voice | Google Cloud TTS, Bhashini | Multilingual speech generation |
+| Database | MongoDB / PostgreSQL | Application data |
+| ORM / ODM | Prisma / Mongoose | Data management |
+| Maps | Leaflet, OpenStreetMap | Nearby agricultural stores |
+| Offline Support | Service Workers | Cached application assets |
+
+### Architecture Overview
+
+```text
+                 FARMER
+                    |
+                    v
+          Next.js Progressive Web App
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+     Camera / Upload       Language UI
+          |                    |
+          +---------+----------+
+                    |
+                    v
+              Express API
+                    |
+        +-----------+-----------+
+        |           |           |
+        v           v           v
+    AI Vision    Voice API   Store API
+        |           |           |
+        v           v           v
+    GPT-4o      Google TTS   Geospatial
+    Vision      / Bhashini   Search
+        |           |           |
+        +-----------+-----------+
+                    |
+                    v
+                Database
 ```
+
+---
+
+## 📂 Project Structure
+
+```text
 fasal-doctor/
+│
 ├── apps/
-│   ├── web/                               # Next.js 14 App Router Frontend (PWA)
-│   │   ├── public/                        # PWA manifest, service worker, app icons
-│   │   │   ├── manifest.json              # Web App Manifest (standalone, shortcuts)
-│   │   │   ├── sw.js                      # Service Worker (offline asset & fallback cache)
-│   │   │   ├── logo.jpg                   # High-res Fasal Doctor doctor icon
-│   │   │   ├── icon-192.png               # Android standard maskable PWA icon
-│   │   │   └── icon-512.png               # High-res PWA launch icon
+│   │
+│   ├── web/                         # Next.js Frontend (PWA)
+│   │   ├── public/
+│   │   │   ├── manifest.json
+│   │   │   ├── sw.js
+│   │   │   ├── logo.jpg
+│   │   │   ├── icon-192.png
+│   │   │   └── icon-512.png
+│   │   │
 │   │   ├── src/
-│   │   │   ├── app/                       # Next.js App Router
-│   │   │   │   ├── layout.tsx             # Root layout with PWA meta & SW registration
-│   │   │   │   ├── page.tsx               # Unified interactive dashboard & tabs
-│   │   │   │   └── globals.css            # Tailwind + Leaflet styles & animations
-│   │   │   ├── components/                # Modular Farmer UI Components
-│   │   │   │   ├── Header.tsx             # Brand header, language toggle & online status
-│   │   │   │   ├── CameraCapture.tsx      # Viewfinder camera, scanner overlay & gallery
-│   │   │   │   ├── AudioVoicePlayer.tsx   # Auto-playing waveform voice audio player
-│   │   │   │   ├── DiagnosisResultCard.tsx# Disease card (Organic vs Chemical remedies)
-│   │   │   │   ├── StoreMap.tsx           # Leaflet interactive map (10km radius & pins)
-│   │   │   │   └── BottomNav.tsx          # Large touch navigation (Scan, Stores, History, Call)
-│   │   │   ├── lib/                       # Frontend Utilities
-│   │   │   │   ├── api.ts                 # Full-stack API client with offline fallback
-│   │   │   │   ├── speech.ts              # SpeechSynthesis & base64 audio engine
-│   │   │   │   └── translations.ts        # Hindi, Punjabi & English language dictionaries
-│   │   │   └── types/                     # Shared TypeScript interface models
-│   │   ├── next.config.mjs                # Next.js config with backend API proxy rewrites
-│   │   ├── tailwind.config.ts             # High-contrast agricultural palette
+│   │   │   ├── app/
+│   │   │   │   ├── layout.tsx
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── globals.css
+│   │   │   │
+│   │   │   ├── components/
+│   │   │   │   ├── Header.tsx
+│   │   │   │   ├── CameraCapture.tsx
+│   │   │   │   ├── AudioVoicePlayer.tsx
+│   │   │   │   ├── DiagnosisResultCard.tsx
+│   │   │   │   ├── StoreMap.tsx
+│   │   │   │   └── BottomNav.tsx
+│   │   │   │
+│   │   │   ├── lib/
+│   │   │   │   ├── api.ts
+│   │   │   │   ├── speech.ts
+│   │   │   │   └── translations.ts
+│   │   │   │
+│   │   │   └── types/
+│   │   │
+│   │   ├── next.config.mjs
+│   │   ├── tailwind.config.ts
 │   │   ├── tsconfig.json
 │   │   └── package.json
 │   │
-│   └── server/                            # Node.js / Express Backend (AI & Spatial APIs)
+│   └── server/                      # Express Backend
 │       ├── prisma/
-│       │   └── schema.prisma              # PostgreSQL / MongoDB Prisma schema
+│       │   └── schema.prisma
+│       │
 │       ├── src/
 │       │   ├── config/
-│       │   │   ├── env.ts                 # Validated environment configuration
-│       │   │   └── db.ts                  # MongoDB Mongoose connector with in-memory fallback
+│       │   │   ├── env.ts
+│       │   │   └── db.ts
+│       │   │
 │       │   ├── controllers/
-│       │   │   ├── scan.controller.ts     # POST /api/scan-crop (multipart/base64 handler)
-│       │   │   ├── voice.controller.ts    # POST /api/generate-voice (TTS synthesizer)
-│       │   │   ├── store.controller.ts    # GET /api/nearby-stores (10 km spatial query)
-│       │   │   └── disease.controller.ts  # GET /api/diseases (knowledge catalog)
-│       │   ├── models/                    # Database Schemas
-│       │   │   ├── User.model.ts          # Farmer profiles & language preferences
-│       │   │   ├── Disease.model.ts       # Multilingual disease definitions & remedies
-│       │   │   ├── ScanHistory.model.ts   # Farmer scan audit trail & coordinates
-│       │   │   └── AgriStore.model.ts     # Geospatial 2dsphere indexed store inventory
+│       │   │   ├── scan.controller.ts
+│       │   │   ├── voice.controller.ts
+│       │   │   ├── store.controller.ts
+│       │   │   └── disease.controller.ts
+│       │   │
+│       │   ├── models/
+│       │   │   ├── User.model.ts
+│       │   │   ├── Disease.model.ts
+│       │   │   ├── ScanHistory.model.ts
+│       │   │   └── AgriStore.model.ts
+│       │   │
 │       │   ├── services/
-│       │   │   ├── aiVision.service.ts    # GPT-4o Vision & agronomy pathology engine
-│       │   │   ├── tts.service.ts         # Google Cloud TTS, Bhashini & speech fallback
-│       │   │   └── store.service.ts       # Haversine & MongoDB 2dsphere 10km spatial search
+│       │   │   ├── aiVision.service.ts
+│       │   │   ├── tts.service.ts
+│       │   │   └── store.service.ts
+│       │   │
 │       │   ├── data/
-│       │   │   ├── seedData.ts            # Realistic Indian crop diseases & agri stores
-│       │   │   └── seed.ts                # Database seeder execution script
-│       │   └── index.ts                   # Express server entry point
+│       │   │   ├── seedData.ts
+│       │   │   └── seed.ts
+│       │   │
+│       │   └── index.ts
+│       │
 │       ├── .env.example
 │       ├── tsconfig.json
 │       └── package.json
 │
-├── package.json                           # Workspace root package.json
+├── package.json
 └── README.md
 ```
 
 ---
 
-## ⚡ Key Modules & Workflow
-
-### 1. Frontend (PWA)
-- **Minimalist, High-Contrast UI**: Designed specifically for rural sunlight readability with 68px+ tactile buttons and low-literacy icons.
-- **Camera Input Component**: Live camera viewfinder stream (`navigator.mediaDevices.getUserMedia`) featuring leaf framing brackets, scanning laser animations, camera flip, and gallery upload.
-- **Instant Demo Selector**: One-tap simulated leaf diagnosis (*Wheat Yellow Rust*, *Rice Blast*, *Tomato Late Blight*) for instant demonstrations and testing without live field crops.
-- **Multilingual Support**: Real-time language switching between **Hindi (`हिंदी`)**, **Punjabi (`ਪੰਜਾਬੀ`)**, and **English (`English`)** with persistent `localStorage` preference.
-- **Audio Voice Player**: Auto-plays synthesized spoken remedies in the farmer's selected language with dynamic waveform visualizers, speed toggles (0.8x, 1.0x, 1.2x), and pause/replay controls.
-- **Interactive Store Map**: OpenStreetMap Leaflet component rendering the farmer's location, a green **10 km radius boundary circle**, custom store pins, and direct one-tap **"Call Store" (`tel:`)** and **"Get Directions"** actions.
-- **Government Helpline**: Direct integration with the National Kisan Call Center (**1800-180-1551**) and state agricultural universities.
-
-### 2. Backend API
-- `POST /api/scan-crop`: Accepts leaf image via `multipart/form-data` or base64. Passes image to OpenAI GPT-4o Vision or the built-in plant pathology knowledge engine. Returns disease name, confidence score, symptoms, organic remedy, chemical dosage, and spoken audio scripts.
-- `POST /api/generate-voice`: Converts remedy instructions into regional audio (`hi-IN`, `pa-IN`, `en-IN`) using Google Cloud Text-to-Speech, Bhashini API, or client-side Web SpeechSynthesis directives.
-- `GET /api/nearby-stores`: Accepts farmer's `lat`, `lng`, and `radius` (default 10 km). Executes geospatial queries (via MongoDB 2dsphere `$nearSphere` or Haversine formula) to return nearby certified stores, stock status, and distance.
-- `GET /api/diseases`: Catalog of supported Indian crop diseases and symptoms.
-- `GET /api/health`: System health and database connectivity probe.
-
-### 3. Database Schema
-Supports both **MongoDB (Mongoose)** and **PostgreSQL (Prisma)**:
-- **`Users`**: Phone number, preferred language (`hi`, `pa`, `en`), GeoJSON Point coordinates, district, state.
-- **`Diseases`**: English name, local names (Hindi Devanagari, Punjabi Gurmukhi), crop type, symptoms, organic remedies (*desi nuskhe*), chemical spray dosages, prevention tips, and severity levels.
-- **`ScanHistory`**: Farmer reference, crop leaf image, diagnosed disease, confidence score, observed symptoms, audio URL, and timestamp.
-- **`AgriStores`**: Store name, phone, address, 2dsphere location coordinates, opening hours, verified Kisan Kendra badge, and itemized available stock (*Tilt, Neem Oil, Mancozeb, Trichoderma*).
-
----
-
-## 🚀 Quickstart & Setup
+## ⚙️ Getting Started
 
 ### Prerequisites
-- **Node.js** >= 18.0.0 (Node 24 recommended)
-- **npm** >= 9.0.0
-- **MongoDB** running locally (`mongodb://127.0.0.1:27017`) or a MongoDB Atlas URI (optional; server features an autonomous in-memory fallback if MongoDB is not present).
 
-### 1. Clone & Install
+Make sure you have the following installed:
+
+- Node.js 18 or later
+- npm 9 or later
+- MongoDB local installation or MongoDB Atlas account
+
+Optional services:
+- OpenAI API key
+- Google Cloud Text-to-Speech credentials
+- Bhashini API credentials
+- PostgreSQL, if using the PostgreSQL configuration
+
+### 1. Clone the Repository
+
 ```bash
-git clone https://github.com/your-username/fasal-doctor.git
-cd fasal-doctor
+git clone https://github.com/AkashChaudhary180/fasal-doctor.git
 
-# Install all monorepo dependencies
+cd fasal-doctor
+```
+
+### 2. Install Dependencies
+
+Install dependencies for the monorepo:
+
+```bash
 npm install
 ```
 
-### 2. Configure Environment Variables
-Copy and customize the `.env` file for the backend server:
+### 3. Configure Environment Variables
+
+Copy the example environment file:
+
 ```bash
 cp apps/server/.env.example apps/server/.env
 ```
 
-Contents of `apps/server/.env`:
+Configure your environment variables:
+
 ```env
 PORT=5001
 NODE_ENV=development
+
 MONGODB_URI=mongodb://127.0.0.1:27017/fasal_doctor
+
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/fasal_doctor?schema=public
 
-# Optional: Add your keys for cloud AI and neural TTS
 OPENAI_API_KEY=
+
 GOOGLE_TTS_API_KEY=
+
 BHASHINI_API_KEY=
 BHASHINI_USER_ID=
+
 CORS_ORIGIN=http://localhost:3000
 ```
 
-### 3. Seed Database
-Populate Indian crop disease knowledge and certified Kisan Kendras:
+Add the credentials for the services you intend to use.
+
+**Security:** Never upload your `.env` file, API keys or other private credentials to GitHub.
+
+### 4. Seed the Database
+
+Populate the database with the included crop disease and agricultural store sample data:
+
 ```bash
 npm run seed
 ```
 
-### 4. Run Development Servers
-Run both frontend and backend concurrently:
+### 5. Start the Application
+
+Run the frontend and backend development servers:
+
 ```bash
 npm run dev
 ```
 
-Or run individually:
-```bash
-# Terminal 1: Backend API (Port 5001)
-npm run dev:server
+Alternatively, start them separately.
 
-# Terminal 2: Next.js PWA (Port 3000)
+**Backend:**
+
+```bash
+npm run dev:server
+```
+
+**Frontend:**
+
+```bash
 npm run dev:web
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser or mobile device.
+### 6. Open the Application
+
+Frontend:
+
+```text
+http://localhost:3000
+```
+
+Backend:
+
+```text
+http://localhost:5001
+```
 
 ---
 
-## 📡 API Reference & Examples
+## 🔌 API Reference
 
-### 1. Scan Crop Leaf
+Fasal Doctor exposes REST APIs for crop diagnosis, voice generation, disease information and nearby store discovery.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/scan-crop` | Analyze crop leaf images |
+| POST | `/api/generate-voice` | Generate spoken guidance |
+| GET | `/api/nearby-stores` | Find nearby agricultural stores |
+| GET | `/api/diseases` | Retrieve disease information |
+| GET | `/api/health` | Check backend health |
+
+### 1. Crop Disease Diagnosis
+
+**Endpoint**
+
 ```http
 POST /api/scan-crop
-Content-Type: application/json
 ```
-**Request Body:**
+
+**Request Body**
+
 ```json
 {
   "imageBase64": "data:image/jpeg;base64,...",
@@ -190,60 +329,54 @@ Content-Type: application/json
   "longitude": 76.9905
 }
 ```
-**Response (200 OK):**
+
+**Response Structure**
+
 ```json
 {
   "success": true,
-  "scanId": "6ad472a949db30221d516345",
+  "scanId": "sample_scan_id",
   "data": {
     "cropType": "Wheat",
     "diseaseCode": "wheat_yellow_rust",
-    "englishName": "Yellow Rust (Stripe Rust)",
+    "englishName": "Yellow Rust",
     "localNames": {
-      "hi": "पीला रतुआ (हल्दी रोग)",
-      "pa": "ਪੀਲੀ ਕੁੰਗੀ (ਹਲਦੀ ਰੋਗ)",
+      "hi": "पीला रतुआ",
+      "pa": "ਪੀਲੀ ਕੁੰਗੀ",
       "en": "Wheat Yellow Stripe Rust"
     },
     "confidence": 95,
-    "symptoms": {
-      "hi": ["पत्तियों पर पीले रंग की धारियां और हल्दी जैसा पीला पाउडर बनता है"],
-      "pa": ["ਪੱਤਿਆਂ ਤੇ ਪੀਲੀਆਂ ਲਾਈਨਾਂ ਬਣ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਹਲਦੀ ਵਰਗਾ ਪਾਊਡਰ ਛੂਹਣ ਤੇ ਹੱਥਾਂ ਤੇ ਲੱਗਦਾ ਹੈ"]
-    },
+    "symptoms": {},
     "remedies": {
-      "organic": {
-        "hi": "खट्टी छाछ (तांबे के बर्तन में 4 दिन रखी हुई) 5 लीटर प्रति 100 लीटर पानी में मिलाकर या 5% नीम तेल का छिड़काव करें।",
-        "pa": "ਤਾਂਬੇ ਦੇ ਭਾਂਡੇ ਵਿੱਚ 4 ਦਿਨ ਰੱਖੀ ਖੱਟੀ ਲੱਸੀ (5 ਲੀਟਰ ਪ੍ਰਤੀ 100 ਲੀਟਰ ਪਾਣੀ) ਜਾਂ 5% ਨਿੰਮ ਦਾ ਤੇਲ ਛਿੜਕੋ।"
-      },
-      "chemical": {
-        "hi": "तुरंत प्रोपिकोनाज़ोल 25% ई.सी. (टिल्ट) 200 मिली प्रति 200 लीटर पानी में प्रति एकड़ छिड़कें।",
-        "pa": "ਤੁਰੰਤ ਪ੍ਰੋਪੀਕੋਨਾਜ਼ੋਲ 25% ਈ.ਸੀ. (ਟਿਲਟ) 200 ਮਿ.ਲੀ. ਨੂੰ 200 ਲੀਟਰ ਪਾਣੀ ਵਿੱਚ ਮਿਲਾ ਕੇ ਪ੍ਰਤੀ ਏਕੜ ਛਿੜਕਾਅ ਕਰੋ।"
-      }
+      "organic": {},
+      "chemical": {}
     },
     "severity": "CRITICAL",
-    "recommendedProducts": ["Tilt (Propiconazole)", "Neem Oil 10,000 PPM"],
-    "doctorAudioScript": {
-      "hi": "नमस्कार किसान भाई। फसल डॉक्टर की जांच के अनुसार आपकी गेहूं की फसल में पीला रतुआ की पहचान हुई है...",
-      "pa": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਕਿਸਾਨ ਵੀਰੋ। ਫਸਲ ਡਾਕਟਰ ਦੀ ਜਾਂਚ ਮੁਤਾਬਕ ਤੁਹਾਡੀ ਕਣਕ ਦੀ ਫਸਲ ਵਿੱਚ ਪੀਲੀ ਕੁੰਗੀ ਰੋਗ ਹੈ..."
-    }
+    "recommendedProducts": [],
+    "doctorAudioScript": {}
   }
 }
 ```
 
----
+### 2. Generate Voice Guidance
 
-### 2. Generate Voice Speech (TTS)
+**Endpoint**
+
 ```http
 POST /api/generate-voice
-Content-Type: application/json
 ```
-**Request Body:**
+
+**Request Body**
+
 ```json
 {
-  "text": "किसान भाई, तुरंत प्रोपिकोनाज़ोल टिल्ट 200 मिली प्रति एकड़ छिड़कें।",
+  "text": "Sample agricultural guidance",
   "language": "hi"
 }
 ```
-**Response (200 OK):**
+
+**Response**
+
 ```json
 {
   "success": true,
@@ -255,37 +388,37 @@ Content-Type: application/json
 }
 ```
 
----
+### 3. Find Nearby Agricultural Stores
 
-### 3. Nearby Agri & Fertilizer Stores (10 km Radius)
+**Endpoint**
+
 ```http
 GET /api/nearby-stores?lat=29.6857&lng=76.9905&radius=10
 ```
-**Response (200 OK):**
+
+**Response Structure**
+
 ```json
 {
   "success": true,
   "count": 1,
-  "userLocation": { "latitude": 29.6857, "longitude": 76.9905 },
+  "userLocation": {
+    "latitude": 29.6857,
+    "longitude": 76.9905
+  },
   "radiusKm": 10,
   "stores": [
     {
-      "id": "6ad4716548fc3bec969188a2",
+      "id": "sample_store_id",
       "name": "Kisan Suvidha Krishi Seva Kendra",
-      "phone": "+91 94172 11223",
-      "address": "Shop 14, New Anaj Mandi, Railway Road",
+      "phone": "+91XXXXXXXXXX",
+      "address": "Sample address",
       "district": "Karnal",
       "state": "Haryana",
-      "latitude": 29.6857,
-      "longitude": 76.9905,
       "rating": 4.7,
-      "openingHours": "08:00 AM - 08:00 PM",
+      "distanceKm": 2.5,
       "verifiedKisanKendra": true,
-      "distanceKm": 0,
-      "availableStock": [
-        { "itemName": "Metalaxyl + Mancozeb (Ridomil MZ)", "category": "Fungicide", "inStock": true, "priceEstimate": "₹550" },
-        { "itemName": "Tricyclazole 75% WP", "category": "Fungicide", "inStock": true, "priceEstimate": "₹390" }
-      ]
+      "availableStock": []
     }
   ]
 }
@@ -293,25 +426,99 @@ GET /api/nearby-stores?lat=29.6857&lng=76.9905&radius=10
 
 ---
 
-## 📱 PWA & Offline Support
+## 🗄️ Database Design
 
-- **Add to Home Screen**: Installable as a native app on Android, iOS, and Desktop Chrome via `manifest.json`.
-- **Offline Caching**: Built-in Service Worker (`sw.js`) caches application shells, logos, and UI assets for offline rural field operation.
-- **Native Hardware Access**: Direct access to camera hardware (`environment` rear camera), flashlight torch support, and GPS geolocation coordinates.
+The application includes models for managing farmer information, disease knowledge, scan history and agricultural stores.
+
+| Model | Purpose |
+|---|---|
+| User | Farmer profiles and language preferences |
+| Disease | Crop diseases, symptoms and remedies |
+| ScanHistory | Records of crop diagnosis sessions |
+| AgriStore | Agricultural store information and inventory |
+
+### Geospatial Search
+
+The store locator uses geospatial indexing and distance calculations to identify agricultural stores near a farmer's location.
+
+The implementation uses MongoDB 2dsphere queries or Haversine-based distance calculations.
 
 ---
 
-## 🧪 Testing & Production Build
+## 📱 PWA & Offline Capabilities
+
+Fasal Doctor uses Progressive Web Application technology to provide an app-like experience.
+
+- Installable through supported browsers.
+- Web App Manifest for application metadata.
+- Service Worker for caching application assets.
+- Responsive layouts for mobile and desktop.
+- Camera access through browser media APIs.
+- GPS location access through browser geolocation APIs.
+- Cached application shell for offline access.
+
+**Note:** Offline caching of application assets does not mean AI diagnosis, external APIs, maps or database operations are available without an internet connection.
+
+---
+
+## 🧪 Build & Production
+
+Build the application:
 
 ```bash
-# Build both web app and server packages
 npm run build
+```
 
-# Start production server
+Start the production application:
+
+```bash
 npm run start
 ```
+
+For deployment, configure the required environment variables and database connections in your hosting environment.
+
+---
+
+## 🔒 Security & Responsible Usage
+
+- Store API credentials in environment variables.
+- Never expose private API keys in frontend code.
+- Validate uploaded images and API inputs.
+- Use HTTPS in production.
+- Treat AI-generated disease predictions as decision-support information, not a guaranteed diagnosis.
+- Verify treatment decisions with qualified agricultural experts and approved product labels.
+
+---
+
+## 🎯 Project Goals
+
+Fasal Doctor aims to bring accessible digital agricultural assistance closer to farmers by combining:
+
+- AI-assisted crop disease identification.
+- Regional language accessibility.
+- Voice-based agricultural guidance.
+- Location-aware agricultural store discovery.
+- Mobile-first and offline-capable technology.
+
+---
+
+## 👨‍💻 Author
+
+**Akash Chaudhary**
+
+B.Tech – Information Technology  
+Indian Institute of Information Technology, Una
+
+- GitHub: [@AkashChaudhary180](https://github.com/AkashChaudhary180)
 
 ---
 
 ## 📜 License
-MIT License. Built for Indian farmers with ❤️.
+
+This project is licensed under the MIT License.
+
+---
+
+<p align="center">
+  <b>🌾 Fasal Doctor — Making agricultural assistance more accessible through technology.</b>
+</p>
